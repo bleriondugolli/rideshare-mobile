@@ -6,6 +6,7 @@ import { profiliIm } from "../../../lib/lejet";
 import { Preferimi } from "../../../components/Preferimi";
 import { GjendjaUdhetimitLive } from "../../../components/GjendjaUdhetimit";
 import { lexoGjendjen, type GjendjaUdhetimit } from "../../../lib/kerkesat";
+import { Njoftimet } from "../../../components/Njoftimet";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,7 @@ export default async function Detajet({
       <p>{udhetim.nisja} → {udhetim.destinacioni}</p>
       <p>Nisja <strong>{udhetim.ora}</strong> · Vende <strong>{udhetim.vende}</strong></p>
       {gjendja && <GjendjaUdhetimitLive fillimi={gjendja} emriPerdoruesit={profili?.emri ?? null} />}
+      {profili?.roli === "udhetar" && <Njoftimet udhetimId={id} />}
       <Vendtakimi vendtakimi={udhetim.vendtakimi} editable />
       {m === "fushe" && <p role="alert">Veprimi nuk është i vlefshëm.</p>}
       {profili ? (

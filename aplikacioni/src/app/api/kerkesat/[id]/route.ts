@@ -25,21 +25,30 @@ export async function PATCH(_request: Request, { params }: { params: Promise<{ i
         UPDATE udhetimet u SET vende = u.vende - 1
         FROM target t WHERE u.id = t.udhetim_id AND u.vende > 0
         RETURNING u.id
-      )
+      ), accepted AS (
       UPDATE kerkesat_vendet k SET status = 'e pranuar', perditesuar_me = now()
       FROM seat s WHERE k.id = ${id} AND k.udhetim_id = s.id AND k.status = 'ne pritje'
-      RETURNING k.id::text AS id, k.status
+      RETURNING k.id, k.udhetim_id, k.udhetar_id, k.status
+    ), notification AS (
+      INSERT INTO njoftimet (kerkesa_id, udhetim_id, marresi_id, lloji)
+      SELECT id, udhetim_id, udhetar_id, 'e pranuar' FROM accepted
+      ON CONFLICT (kerkesa_id, lloji) DO NOTHING
+      RETURNING id
+    )
+    SELECT id::text AS id, status FROM accepted
     `;
     if (accepted.length) return Response.json({ kerkesa: accepted[0] });
     const ownRequest = await sql`
-      SELECT k.status, u.shofer_id, u.vende
+      SELECT k.status, u.shofer_id, u.vende, k.id::text AS id
       FROM kerkesat_vendet k JOIN udhetimet u ON u.id = k.udhetim_id
       WHERE k.id = ${id}
     `;
     if (!ownRequest.length) return Response.json({ error: "Kërkesa nuk u gjet." }, { status: 404 });
     if (ownRequest[0].shofer_id !== userId) return Response.json({ error: "Nuk ke leje për këtë kërkesë." }, { status: 403 });
+    if (ownRequest[0].status === "e pranuar") return Response.json({ kerkesa: { id: ownRequest[0].id, status: "e pranuar" }, perseritur: true });
     return Response.json({ error: "Kërkesa është trajtuar ose nuk ka vende të lira." }, { status: 409 });
-  } catch {
+  } catch (error) {
+    console.error("Pranimi i kërkesës dështoi:", error);
     return Response.json({ error: "Kërkesa nuk u përditësua. Provo përsëri." }, { status: 503 });
   }
 }
