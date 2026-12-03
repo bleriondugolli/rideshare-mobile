@@ -12,3 +12,9 @@ CREATE TABLE IF NOT EXISTS kerkesat_vendet (
 
 CREATE INDEX IF NOT EXISTS kerkesat_vendet_udhetim_idx
   ON kerkesat_vendet (udhetim_id, krijuar_me);
+
+-- Nëse udhëtimi demo 2 ende ka shofer_id='DEMO-SHOFER-2', lidhe me ID-në
+-- numerike të llogarisë GitHub të shoferit tënd para provës:
+-- UPDATE udhetimet SET shofer_id = '<GITHUB_ID_I_SHOFERIT>' WHERE id = '2';
+-- Për provën offline të veçantë, lidhe edhe udhëtimin 1 me të njëjtin shofer.
+-- UPDATE udhetimet SET shofer_id = '<GITHUB_ID_I_SHOFERIT>' WHERE id = '1';

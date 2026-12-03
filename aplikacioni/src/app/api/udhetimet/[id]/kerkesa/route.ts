@@ -19,7 +19,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const rows = await sql`
       WITH available AS MATERIALIZED (
         SELECT id FROM udhetimet
-        WHERE id = ${id} AND vende > 0 AND shofer_id IS DISTINCT FROM ${userId}
+        WHERE id = ${id} AND vende > 0 AND shofer_id <> ${userId}
         FOR UPDATE
       ), added AS (
         INSERT INTO kerkesat_vendet (udhetim_id, udhetar_id)
